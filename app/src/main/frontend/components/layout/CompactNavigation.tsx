@@ -4,6 +4,7 @@ import {Button, Link} from "@heroui/react";
 import {NavLink, useLocation, useNavigate} from "react-router";
 import {
     ArrowLeftIcon,
+    CloudArrowUpIcon,
     CompassIcon,
     HouseIcon,
     ListIcon,
@@ -18,6 +19,7 @@ import {useAuth} from "Frontend/util/auth";
 import NotificationPopover from "Frontend/components/general/NotificationPopover";
 import {useSnapshot} from "valtio/react";
 import {collectionState} from "Frontend/state/CollectionState";
+import {useSaveSyncEnabled} from "Frontend/util/saveSync";
 
 export default function CompactNavigation({searchValue, onSearchChange, sectionMenuRef}: {
     sectionMenuRef: RefCallback<HTMLDivElement>;
@@ -31,6 +33,7 @@ export default function CompactNavigation({searchValue, onSearchChange, sectionM
     const auth = useAuth();
     const discover = useSnapshot(collectionState).settings?.recommendationsEnabled;
     const actions = useProfileActions();
+    const saveSyncEnabled = useSaveSyncEnabled();
     const [open, setOpen] = useState(false);
     const home = location.pathname === "/";
     const destinations = [
@@ -74,6 +77,13 @@ export default function CompactNavigation({searchValue, onSearchChange, sectionM
         <NavigationDrawer title="More" open={open} onOpenChange={setOpen}>
             <div className="flex flex-col gap-2">
                 {auth.state.user && <p className="text-muted wrap-anywhere">Signed in as {auth.state.user.username}</p>}
+                {/* The bottom bar already holds up to five items, so Saves lives here on small screens. */}
+                {auth.state.user && saveSyncEnabled && <Button variant="ghost" className="w-full justify-start"
+                                            aria-current={location.pathname.startsWith("/cloud-saves") ? "page" : undefined}
+                                            onPress={() => {
+                                                setOpen(false);
+                                                navigate("/cloud-saves");
+                                            }}><CloudArrowUpIcon weight="fill"/>Saves</Button>}
                 {actions.map(action => <Button key={action.label}
                                                aria-current={action.path && location.pathname.startsWith(action.path) ? "page" : undefined}
                                                variant="ghost"

@@ -3,6 +3,7 @@ import {redirectToLogin} from "Frontend/util/login";
 import {useLocation, useNavigate} from "react-router";
 import {
     ArrowLeftIcon,
+    CloudArrowUpIcon,
     CompassIcon,
     DiceSixIcon,
     FolderSimpleIcon,
@@ -20,6 +21,7 @@ import {useAuth} from "Frontend/util/auth";
 import {isAdmin} from "Frontend/util/utils";
 import {useSnapshot} from "valtio/react";
 import {collectionState} from "Frontend/state/CollectionState";
+import {useSaveSyncEnabled} from "Frontend/util/saveSync";
 
 export default function DesktopNavigation({randomGame, hasGames, searchValue, onSearchChange}: {
     randomGame: () => void;
@@ -31,6 +33,7 @@ export default function DesktopNavigation({randomGame, hasGames, searchValue, on
     const navigate = useNavigate();
     const auth = useAuth();
     const discover = useSnapshot(collectionState).settings?.recommendationsEnabled;
+    const saveSyncEnabled = useSaveSyncEnabled();
     const isHomePage = location.pathname === "/";
     const isSearchPage = location.pathname.startsWith("/search");
     return (
@@ -83,6 +86,12 @@ export default function DesktopNavigation({randomGame, hasGames, searchValue, on
                     <Button variant="ghost" aria-current={location.pathname === "/discover" ? "page" : undefined}
                             onPress={() => navigate("/discover")}>
                         <CompassIcon/> Discover
+                    </Button>
+                </li>}
+                {auth.state.user && saveSyncEnabled && <li>
+                    <Button variant="ghost" aria-current={location.pathname.startsWith("/cloud-saves") ? "page" : undefined}
+                            onPress={() => navigate("/cloud-saves")}>
+                        <CloudArrowUpIcon/> Saves
                     </Button>
                 </li>}
                 {!auth.state.user && <li>
