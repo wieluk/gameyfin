@@ -36,6 +36,8 @@ import {DownloadManagement} from "Frontend/components/administration/DownloadMan
 import CollectionManagementView from "Frontend/views/CollectionManagementView";
 import CollectionsView from "Frontend/views/CollectionsView";
 import DiscoverView from "Frontend/views/DiscoverView";
+import {SaveSyncManagement} from "Frontend/components/administration/SaveSyncManagement";
+import CloudSavesView from "Frontend/views/CloudSavesView";
 
 export const {router, routes} = new RouterConfigurationBuilder()
     .withReactRoutes([
@@ -60,6 +62,11 @@ export const {router, routes} = new RouterConfigurationBuilder()
                             path: '/requests',
                             element: <GameRequestView/>,
                             handle: {title: 'Game requests'}
+                        },
+                        {
+                            path: 'cloud-saves',
+                            element: <CloudSavesView/>,
+                            handle: {title: 'Cloud Saves'}
                         },
                         {
                             path: 'library/:libraryId',
@@ -140,6 +147,11 @@ export const {router, routes} = new RouterConfigurationBuilder()
                                     path: 'downloads',
                                     element: <DownloadManagement/>,
                                     handle: {title: 'Administration - Downloads'}
+                                },
+                                {
+                                    path: 'save-sync',
+                                    element: <SaveSyncManagement/>,
+                                    handle: {title: 'Administration - Save Sync'}
                                 },
                                 {
                                     path: 'users',

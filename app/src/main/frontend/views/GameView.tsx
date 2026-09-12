@@ -44,6 +44,7 @@ import {
 import RemoveGameModal from "Frontend/components/general/modals/RemoveGameModal";
 import {findRelatedGames} from "Frontend/util/relatedGames";
 import {NARROW_QUERY, useMediaQuery} from "Frontend/util/useMediaQuery";
+import GameSaves from "Frontend/components/general/GameSaves";
 
 function DiscoveryChips({items, filter, label}: {
     items?: string[];
@@ -294,6 +295,8 @@ export default function GameView() {
                         <GameRatingInput key={`${game.id}:${social.memberId}`} social={social}/>
                     </div>
                 </div>
+
+                <GameSaves gameId={game.id}/>
 
                 {(Boolean(game.images?.length) || Boolean(game.videoUrls?.length)) &&
                     <section aria-labelledby="game-media" className="flex min-w-0 flex-col gap-4">
