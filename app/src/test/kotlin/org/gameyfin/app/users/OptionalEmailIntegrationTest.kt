@@ -39,6 +39,7 @@ class OptionalEmailIntegrationTest {
         @Bean fun imageService(): ImageService = mockk()
         @Bean fun roleService(): RoleService = mockk()
         @Bean fun sessionService(): SessionService = mockk()
+        @Bean fun deviceTokens(): org.gameyfin.app.users.devicetokens.DeviceTokenService = mockk(relaxed = true)
         @Bean fun passwordEncoder() = BCryptPasswordEncoder()
 
         @Bean

@@ -19,6 +19,7 @@ import {SmallInfoField} from "Frontend/components/general/SmallInfoField";
 import {removeAvatar, uploadAvatar} from "Frontend/endpoints/AvatarEndpoint";
 import Avatar from "Frontend/components/general/Avatar";
 import RecommendationSharing from "Frontend/components/RecommendationSharing";
+import DeviceTokensTable from "Frontend/components/general/DeviceTokensTable";
 
 interface ProfileFormValues {
     username: string | undefined;
@@ -244,6 +245,8 @@ function ProfileForm({auth}: { auth: ReturnType<typeof useAuth> }) {
                                autoComplete="new-password" isDisabled={profileFieldsDisabled}/>
                         <Input name="passwordRepeat" label="Repeat password" type="password"
                                autoComplete="new-password" isDisabled={profileFieldsDisabled}/>
+                        <Section title="Devices"/>
+                        <DeviceTokensTable/>
                         {auth.state.user && <>
                             <Section title="Recommendations"/>
                             <RecommendationSharing
