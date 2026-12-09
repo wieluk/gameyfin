@@ -1,5 +1,5 @@
-import {useEffect, useMemo, useState} from "react";
-import {Accordion, Button, Label, ListBox, ProgressBar, SearchField, Select, Spinner} from "@heroui/react";
+import {useEffect, useMemo, useRef, useState} from "react";
+import {Accordion, Button, Label, ListBox, ProgressBar, SearchField, Select, Spinner, toast} from "@heroui/react";
 import {CloudSlashIcon, TrashIcon} from "@phosphor-icons/react";
 import {SaveSyncEndpoint, UserEndpoint} from "Frontend/generated/endpoints";
 import GameSaveDto from "Frontend/generated/org/gameyfin/app/saves/dto/GameSaveDto";
@@ -62,34 +62,49 @@ export default function CloudSavesView() {
     const [users, setUsers] = useState<ExtendedUserInfoDto[]>([]);
     const [viewedUserId, setViewedUserId] = useState<number | undefined>();
     const viewingSomeoneElse = viewedUserId !== undefined && viewedUserId !== auth.state.user?.id;
+    const viewedUsername = users.find(user => user.id === viewedUserId)?.username;
+    // Switching users while a list loads must not show the previous user's saves
+    const shownUser = useRef(viewedUserId);
+    shownUser.current = viewedUserId;
 
     const totalBytes = saves.reduce((sum, save) => sum + save.sizeBytes, 0);
     const gameCount = new Set(saves.map(groupKey)).size;
 
     async function reload() {
+        const userId = viewedUserId;
         setLoading(true);
         try {
-            setSaves(viewingSomeoneElse
-                ? await SaveSyncEndpoint.getSavesForUser(viewedUserId!)
-                : await SaveSyncEndpoint.getMySaves());
+            const loaded = viewingSomeoneElse
+                ? await SaveSyncEndpoint.getSavesForUser(userId!)
+                : await SaveSyncEndpoint.getMySaves();
+            if (shownUser.current === userId) setSaves(loaded);
+        } catch (e: any) {
+            if (shownUser.current === userId) {
+                setSaves([]);
+                toast.danger("Could not load saves", {description: e?.message});
+            }
         } finally {
-            setLoading(false);
+            if (shownUser.current === userId) setLoading(false);
         }
     }
 
     async function deleteConfirmed() {
         const ids = pendingDeletion!.ids;
         setPendingDeletion(undefined);
-        await SaveSyncEndpoint.deleteSaves(ids);
+        try {
+            await SaveSyncEndpoint.deleteSaves(ids);
+        } catch (e: any) {
+            toast.danger("Could not delete the saves", {description: e?.message});
+        }
         await reload();
     }
 
     useEffect(() => {
-        if (admin) UserEndpoint.getAllUsers().then(setUsers);
+        if (admin) UserEndpoint.getAllUsers().then(setUsers).catch(() => setUsers([]));
     }, [admin]);
 
     useEffect(() => {
-        if (enabled) SaveSyncEndpoint.getQuotaBytes().then(setQuotaBytes);
+        if (enabled) SaveSyncEndpoint.getQuotaBytes().then(setQuotaBytes).catch(() => setQuotaBytes(0));
     }, [enabled]);
 
     useEffect(() => {
@@ -179,7 +194,8 @@ export default function CloudSavesView() {
                 <Button variant="danger-soft"
                         isDisabled={saves.length === 0}
                         onPress={() => setPendingDeletion({
-                            label: `all ${saves.length} saves across ${gameCount} games`,
+                            label: `all ${saves.length} saves across ${gameCount} games` +
+                                (viewingSomeoneElse ? ` of ${viewedUsername ?? "this user"}` : ""),
                             ids: saves.map(save => save.id)
                         })}>
                     <TrashIcon/>
@@ -189,7 +205,7 @@ export default function CloudSavesView() {
 
             {viewingSomeoneElse &&
                 <p className="text-sm text-warning">
-                    Viewing another user's saves.
+                    Viewing the saves of {viewedUsername ?? "another user"}.
                 </p>
             }
 

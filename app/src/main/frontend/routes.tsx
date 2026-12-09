@@ -66,7 +66,7 @@ export const {router, routes} = new RouterConfigurationBuilder()
                         {
                             path: 'cloud-saves',
                             element: <CloudSavesView/>,
-                            handle: {title: 'Cloud Saves'}
+                            handle: {title: 'Cloud Saves', loginRequired: true}
                         },
                         {
                             path: 'library/:libraryId',
