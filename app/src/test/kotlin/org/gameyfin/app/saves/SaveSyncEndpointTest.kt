@@ -66,6 +66,25 @@ class SaveSyncEndpointTest {
     }
 
     @Test
+    fun `getMySavesForGame reads only the signed-in user's saves of that game`() {
+        every { gameSaveService.list(1L, 42L) } returns listOf(save(1L))
+
+        assertEquals(listOf(1L), endpoint.getMySavesForGame(42L).map { it.id })
+        verify { gameSaveService.list(1L, 42L) }
+    }
+
+    @Test
+    fun `everything but isEnabled refuses while save sync is disabled`() {
+        every { gameSaveService.enabled() } returns false
+
+        assertEquals(false, endpoint.isEnabled())
+        assertFailsWith<EndpointException> { endpoint.getMySaves() }
+        assertFailsWith<EndpointException> { endpoint.getMySavesForGame(42L) }
+        assertFailsWith<EndpointException> { endpoint.deleteSaves(listOf(1L)) }
+        verify(exactly = 0) { gameSaveService.delete(any()) }
+    }
+
+    @Test
     fun `getQuotaBytes reports the configured ceiling`() {
         every { gameSaveService.quotaBytes() } returns 4096L
 
