@@ -28,6 +28,11 @@ class SaveSyncEndpoint(
         return gameSaveService.listForUser(currentUser().id!!).map { it.toDto() }
     }
 
+    fun getMySavesForGame(gameId: Long): List<GameSaveDto> {
+        requireEnabled()
+        return gameSaveService.list(currentUser().id!!, gameId).map { it.toDto() }
+    }
+
     fun deleteSaves(saveIds: List<Long>) {
         requireEnabled()
         gameSaveService.delete(manageable(saveIds))
