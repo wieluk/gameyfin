@@ -1,5 +1,6 @@
 package org.gameyfin.app.api.security
 
+import org.gameyfin.app.core.security.DeviceTokenAuthentication
 import org.gameyfin.app.core.security.getCurrentAuth
 import org.gameyfin.app.core.security.isAdmin
 import org.gameyfin.app.users.UserService
@@ -72,7 +73,10 @@ class ApiCredentialService(
 
     private fun manager(service: Boolean): User {
         val auth = getCurrentAuth() ?: throw AccessDeniedException("Sign in required")
-        if (!auth.isAuthenticated || auth is ApiAuthentication || (service && !auth.isAdmin())) {
+        // A device token must not mint credentials that outlive its revocation
+        if (!auth.isAuthenticated || auth is ApiAuthentication || auth is DeviceTokenAuthentication ||
+            (service && !auth.isAdmin())
+        ) {
             throw AccessDeniedException("An authorized browser session is required")
         }
         val id = userService.getUserInfo().id

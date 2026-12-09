@@ -3,6 +3,7 @@ package org.gameyfin.app.api
 import io.mockk.*
 import org.gameyfin.app.api.security.*
 import org.gameyfin.app.core.Role
+import org.gameyfin.app.core.security.DeviceTokenAuthentication
 import org.gameyfin.app.core.security.RoleHierarchyConfig
 import org.gameyfin.app.users.UserService
 import org.gameyfin.app.users.dto.ExtendedUserInfoDto
@@ -127,6 +128,16 @@ class ApiCredentialServiceTest {
         }
         val (created, _) = created()
         SecurityContextHolder.getContext().authentication = service.authenticate(created.secret)
+        assertFailsWith<AccessDeniedException> { service.create(false, CredentialInput("child")) }
+        assertFailsWith<AccessDeniedException> { service.list(false) }
+    }
+
+    @Test
+    fun `device token logins cannot manage credentials`() {
+        session(false)
+        val principal = org.springframework.security.core.userdetails.User.withUsername("owner")
+            .password("").authorities(Role.Names.USER).build()
+        SecurityContextHolder.getContext().authentication = DeviceTokenAuthentication(principal, 1)
         assertFailsWith<AccessDeniedException> { service.create(false, CredentialInput("child")) }
         assertFailsWith<AccessDeniedException> { service.list(false) }
     }
