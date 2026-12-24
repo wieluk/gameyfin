@@ -11,7 +11,6 @@ import {
     VideoIcon
 } from "@phosphor-icons/react";
 import {FormikHelpers, useFormikContext} from "formik";
-import VideoPlayer from "Frontend/components/general/covers/VideoPlayer";
 import AddGameVideoModal from "Frontend/components/general/modals/AddGameVideoModal";
 import GameImagePickerModal from "Frontend/components/general/modals/GameImagePickerModal";
 import {allDraftImages, DraftImage, GameMetadataFormValues, MAX_MEDIA_SIZE, MediaKind} from "Frontend/util/gameMedia";
@@ -22,33 +21,12 @@ import {useAuth} from "Frontend/util/auth";
 import {useAnimatedReorder} from "Frontend/util/useAnimatedReorder";
 
 
-const VideoPreview = memo(function VideoPreview({url, label}: { url: string; label: string }) {
-    const container = useRef<HTMLDivElement>(null);
-    const [visible, setVisible] = useState(false);
-
-    useEffect(() => {
-        // Video thumbnails may require an external request. Only start it near the viewport.
-        if (!container.current) return;
-        const observer = new IntersectionObserver(entries => {
-            if (entries.some(entry => entry.isIntersecting)) {
-                setVisible(true);
-                observer.disconnect();
-            }
-        }, {rootMargin: "200px"});
-        observer.observe(container.current);
-        return () => observer.disconnect();
-    }, []);
-
-    return <div ref={container} role="img" aria-label={label}
-                className="w-full aspect-video overflow-hidden rounded bg-black">
-        <div inert className="pointer-events-none flex size-full items-center justify-center text-white">
-            {visible ? <VideoPlayer src={url} width="100%" height="100%" light
-                                    playing={false} controls={false} previewTabIndex={-1}
-                                    playIcon={<PlayIcon weight="fill" size={32}/>}/>
-                : <PlayIcon weight="fill" size={32}/>}
-        </div>
+function VideoPreview({label}: { label: string }) {
+    return <div role="img" aria-label={label}
+                className="flex w-full aspect-video items-center justify-center overflow-hidden rounded bg-black text-white">
+        <PlayIcon weight="fill" size={32}/>
     </div>;
-});
+}
 
 interface OrderedItem {
     key: string;
@@ -133,7 +111,7 @@ const MediaGallery = memo(function MediaGallery({
         preview: item.kind === "image"
             ? <img src={item.image!.previewUrl} alt={`Screenshot ${index + 1}`} loading="lazy" decoding="async"
                    className="w-full aspect-video rounded object-cover"/>
-            : <VideoPreview url={item.url!} label={`Video ${index + 1} preview`}/>,
+            : <VideoPreview label={`Video ${index + 1} preview`}/>,
         content: <div className="min-w-0 flex items-center flex-1 text-sm">
             <span className="-ml-4 mr-2 mb-0.5">
             <GameMetadataSourceIcon source={item.kind === "image" ? item.image?.source : item.source}/>
