@@ -71,6 +71,8 @@ spring:
       connection-timeout: 60_000
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.yaml
+    # On by default: asks config.liquibase.com on every start whether to report usage
+    analytics-enabled: false
   jpa:
     hibernate:
       ddl-auto: validate
@@ -99,6 +101,8 @@ vaadin:
     - dev.hilla
   pnpm:
     enable: false
+  # Development mode reports usage to tools.vaadin.com otherwise
+  devmode.usageStatistics.enabled: false
 
 springdoc:
   packages-to-scan: org.gameyfin.app.api.v1
@@ -108,3 +112,5 @@ springdoc:
   swagger-ui:
     enabled: true
     persist-authorization: false
+    # Swagger UI sends the address of the API document to validator.swagger.io otherwise
+    validator-url: none

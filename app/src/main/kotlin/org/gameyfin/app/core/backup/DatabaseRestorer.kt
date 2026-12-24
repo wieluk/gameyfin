@@ -5,6 +5,7 @@ import liquibase.Contexts
 import liquibase.LabelExpression
 import liquibase.Liquibase
 import liquibase.Scope
+import liquibase.analytics.configuration.AnalyticsArgs
 import liquibase.changelog.ChangeLogParameters
 import liquibase.database.Database
 import liquibase.database.DatabaseFactory
@@ -372,7 +373,11 @@ class DatabaseRestorer(
 
     private fun <T> withLiquibaseScope(block: () -> T): T =
         Scope.child(
-            mapOf<String, Any>(Scope.Attr.resourceAccessor.name to resourceAccessor),
+            mapOf<String, Any>(
+                Scope.Attr.resourceAccessor.name to resourceAccessor,
+                // Liquibase used directly does not see spring.liquibase.analytics-enabled
+                AnalyticsArgs.ENABLED.key to false
+            ),
             Scope.ScopedRunnerWithReturn { block() }
         )
 }
