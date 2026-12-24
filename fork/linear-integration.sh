@@ -9,7 +9,7 @@
 set -euo pipefail
 
 OLD=${1:?usage: linear-integration.sh <previous integration ref>}
-FEATURES=(save-sync device-tokens server-version resumable-downloads http-compression)
+FEATURES=(save-sync device-tokens server-version resumable-downloads http-compression no-telemetry)
 M=app/src/main/resources/db/changelog/db.changelog-master.yaml
 
 # Puts a fork changelog include right after 2.5.0-tasks, where backups made on the fork list it.
