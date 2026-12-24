@@ -1,5 +1,6 @@
 package org.gameyfin.app.api
 
+import liquibase.integration.spring.SpringLiquibase
 import org.gameyfin.app.GameyfinApplication
 import org.gameyfin.app.api.security.ApiCredential
 import org.gameyfin.app.api.security.ApiCredentialRepository
@@ -754,6 +755,9 @@ class PublicApiIntegrationTest {
     @Autowired
     lateinit var jdbc: JdbcTemplate
 
+    @Autowired
+    lateinit var liquibase: SpringLiquibase
+
     private val client = HttpClient.newHttpClient()
 
     private fun request(
@@ -793,6 +797,14 @@ class PublicApiIntegrationTest {
     fun setup() {
         //Enable Swagger UI for the integration tests, since it is disabled by default in production mode.
         configService.set(ConfigProperties.Security.SwaggerUiEnabled, true)
+    }
+
+    @Test
+    fun `bundled libraries do not report to third parties`() {
+        assertEquals(false, liquibase.analyticsEnabled)
+        assertEquals("false", environment.getProperty("vaadin.devmode.usageStatistics.enabled"))
+        val swagger = mapper.readTree(request("/v3/api-docs/swagger-config").body())
+        assertEquals("none", swagger["validatorUrl"].asString())
     }
 
     @Test

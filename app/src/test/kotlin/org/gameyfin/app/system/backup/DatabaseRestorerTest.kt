@@ -1,5 +1,7 @@
 package org.gameyfin.app.system.backup
 
+import liquibase.Scope
+import liquibase.analytics.configuration.AnalyticsArgs
 import liquibase.integration.spring.SpringLiquibase
 import liquibase.integration.spring.SpringResourceAccessor
 import org.gameyfin.app.core.backup.*
@@ -61,6 +63,16 @@ class DatabaseRestorerTest {
             resourceLoader = DefaultResourceLoader()
             afterPropertiesSet()
         }
+    }
+
+    @Test
+    fun `restoring does not report usage to Liquibase`() {
+        var analytics: Boolean? = null
+        DatabaseRestorer(h2("target-quiet"), CHANGELOG, SpringResourceAccessor(DefaultResourceLoader())) {
+            // Read from the scope alone, as the test JVM turns analytics off as well.
+            analytics = Scope.getCurrentScope().get(AnalyticsArgs.ENABLED.key, true)
+        }.restore(archive, FINGERPRINT, null)
+        assertEquals(false, analytics)
     }
 
     private fun restorer(dataSource: DataSource) =

@@ -143,6 +143,8 @@ tasks.withType<Test> {
         }
         it.toInt()
     }.getOrElse(Runtime.getRuntime().availableProcessors().coerceAtMost(4))
+    // Tests that run Liquibase without Spring Boot do not see spring.liquibase.analytics-enabled.
+    systemProperty("liquibase.analytics.enabled", "false")
     // Isolated integration databases always use a disposable test key, never a deployment secret.
     environment("APP_KEY", Base64.getEncoder().encodeToString(ByteArray(32) { (it + 1).toByte() }))
     finalizedBy(tasks.jacocoTestReport)
